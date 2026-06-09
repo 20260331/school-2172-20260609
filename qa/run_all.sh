@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
-gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c -o course_system
+gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c utils.c ui.c student.c course.c enrollment.c -o course_system
 
 total=0
 passed=0
