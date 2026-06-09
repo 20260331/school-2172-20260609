@@ -32,10 +32,18 @@
 - 选择阶段支持 `0` 或 `/q` 取消
 
 ## 3. 代码实施过程
-1. 重写 `main.c` 输入函数与校验函数，替换旧输入流程。
-2. 将学生与课程的查询、修改、删除改为“检索 -> 选择 -> 执行”。
-3. 为新增、修改、选课、退课、录分、查分等流程补齐 `/q` 取消。
-4. 修复历史瑕疵：
+1. 在 `input.c` 中实现输入函数与校验函数，替换旧输入流程。
+2. 在 `student.c` 和 `course.c` 中将查询、修改、删除改为"检索 -> 选择 -> 执行"。
+3. 在 `enrollment.c` 和 `score.c` 中为选课、退课、录分、查分等流程补齐 `/q` 取消。
+4. 将原单文件 `main.c` 按职责拆分为多模块结构：
+   - `common.h`：公共常量、结构体、枚举定义
+   - `input.h` / `input.c`：输入读取、校验、交互提示
+   - `student.h` / `student.c`：学生数据与增删改查、检索选择
+   - `course.h` / `course.c`：课程数据与增删改查、检索选择
+   - `enrollment.h` / `enrollment.c`：选课数据与选退课、级联删除
+   - `score.h` / `score.c`：成绩录入与查询
+   - `menu.h` / `menu.c`：各级菜单与 `main` 入口
+5. 修复历史瑕疵：
    - `query_student` 重复判断分支
    - `student_menu` 重复菜单项输出
 
@@ -61,7 +69,7 @@
 ## 6. 验证过程
 ### 6.1 本地验证
 执行：
-- `gcc -std=c11 -O2 -Wall -Wextra -pedantic -Werror main.c -o course_system`
+- `gcc -std=c11 -O2 -Wall -Wextra -pedantic -Werror input.c student.c course.c enrollment.c score.c menu.c -o course_system`
 - `./qa/run_all.sh`
 结果：6/6 通过。
 
@@ -73,7 +81,7 @@
 结果：自动化回归通过，交互容器可正常启动与退出。
 
 ## 7. 风险与处理
-- 风险：单文件内新增逻辑较多，回归风险上升。
+- 风险：模块拆分后跨文件依赖增多，回归风险上升。
   - 处理：新增专项用例覆盖取消路径与多结果路径。
 - 风险：查询流程升级后输入步骤变长。
   - 处理：统一提示文案并支持 `0`/`/q` 快速取消。

@@ -1,7 +1,7 @@
 # C 语言学生选课系统
 
 ## 项目简介
-本项目是一个基于 C 语言开发的命令行选课系统，所有核心业务逻辑、数据结构与函数实现均集中在单个 `main.c` 文件中。系统覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询，适用于教学演示与基础后端能力验证。
+本项目是一个基于 C 语言开发的命令行选课系统，代码按职责拆分为多个模块文件。系统覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询，适用于教学演示与基础后端能力验证。
 
 ## 功能列表
 - 学生信息管理：添加、查询、修改、删除、查看全部学生
@@ -16,7 +16,14 @@
 ## 技术实现说明
 - 语言标准：C11
 - 数据结构：结构体数组（运行期间内存有效，不做文件持久化）
-- 主体文件：`main.c`
+- 模块文件：
+  - `common.h`：公共常量、结构体、枚举定义
+  - `input.h` / `input.c`：输入读取、校验、交互提示
+  - `student.h` / `student.c`：学生数据与增删改查、检索选择
+  - `course.h` / `course.c`：课程数据与增删改查、检索选择
+  - `enrollment.h` / `enrollment.c`：选课数据与选退课、级联删除
+  - `score.h` / `score.c`：成绩录入与查询
+  - `menu.h` / `menu.c`：各级菜单与 `main` 入口
 - 关键结构体：
   - `Student`：学号、姓名、性别、专业
   - `Course`：课程号、课程名、学分、容量、已选人数
@@ -31,7 +38,7 @@
 ### 方式一：本地直接编译运行
 ```bash
 cd /Users/henry.jack/codestaff/prompt2repo/2172
-gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c -o course_system
+gcc -std=c11 -O2 -Wall -Wextra -pedantic input.c student.c course.c enrollment.c score.c menu.c -o course_system
 ./course_system
 ```
 
