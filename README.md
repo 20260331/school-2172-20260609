@@ -1,7 +1,32 @@
 # C 语言学生选课系统
 
 ## 项目简介
-本项目是一个基于 C 语言开发的命令行选课系统，所有核心业务逻辑、数据结构与函数实现均集中在单个 `main.c` 文件中。系统覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询，适用于教学演示与基础后端能力验证。
+本项目是一个基于 C 语言开发的命令行选课系统，采用模块化架构设计，按职责将代码拆分为多个独立的源文件和头文件，便于维护、扩展和问题排查。系统覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询等功能，适用于教学演示与基础后端能力验证。
+
+## 代码结构
+
+### 模块划分
+
+| 模块 | 源文件 | 职责说明 |
+|------|--------|----------|
+| 公共定义 | [common.h](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/common.h) | 宏常量、枚举类型、数据结构定义（Student、Course、Enrollment） |
+| 工具函数 | [utils.h](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/utils.h) / [utils.c](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/utils.c) | 通用输入处理、格式校验、字符串处理、UTF-8 支持 |
+| UI 辅助 | [ui.h](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/ui.h) / [ui.c](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/ui.c) | 带校验的输入提示函数、确认对话框 |
+| 学生管理 | [student.h](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/student.h) / [student.c](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/student.c) | 学生增删改查、多字段检索、学生菜单 |
+| 课程管理 | [course.h](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/course.h) / [course.c](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/course.c) | 课程增删改查、多字段检索、课程菜单 |
+| 选课与成绩 | [enrollment.h](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/enrollment.h) / [enrollment.c](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/enrollment.c) | 选课/退课、成绩录入/查询、级联删除 |
+| 主入口 | [main.c](file:///d:/code/trae/gsb/20260608/school-2172-代码重构-1/Winter/main.c) | 主菜单调度、程序入口 |
+
+### 关键数据结构
+- `Student`：学号、姓名、性别、专业
+- `Course`：课程号、课程名、学分、容量、已选人数
+- `Enrollment`：学号、课程号、成绩状态、成绩值
+
+### 关键规则
+- 学号与课程号唯一
+- 不允许重复选课
+- 课程满员不可继续选课
+- 仅已选课程可录入成绩（0~100）
 
 ## 功能列表
 - 学生信息管理：添加、查询、修改、删除、查看全部学生
@@ -16,34 +41,34 @@
 ## 技术实现说明
 - 语言标准：C11
 - 数据结构：结构体数组（运行期间内存有效，不做文件持久化）
-- 主体文件：`main.c`
-- 关键结构体：
-  - `Student`：学号、姓名、性别、专业
-  - `Course`：课程号、课程名、学分、容量、已选人数
-  - `Enrollment`：学号、课程号、成绩状态、成绩值
-- 关键规则：
-  - 学号与课程号唯一
-  - 不允许重复选课
-  - 课程满员不可继续选课
-  - 仅已选课程可录入成绩（0~100）
+- 架构模式：模块化拆分，各模块通过头文件接口交互
+- 数据封装：各模块内部数据为静态变量，仅通过公开函数访问
 
 ## 🚀 快速启动
 ### 方式一：本地直接编译运行
+使用 gcc 编译全部源文件：
 ```bash
-cd /Users/henry.jack/codestaff/prompt2repo/2172
-gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c -o course_system
+cd /path/to/project
+gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c utils.c ui.c student.c course.c enrollment.c -o course_system
 ./course_system
 ```
 
-### 方式二：Docker Compose 启动交互服务（推荐）
+或使用 Makefile（推荐）：
 ```bash
-cd /Users/henry.jack/codestaff/prompt2repo/2172
+cd /path/to/project
+make
+./course_system
+```
+
+### 方式二：Docker Compose 启动交互服务
+```bash
+cd /path/to/project
 docker compose run --rm --build app
 ```
 
-### 方式三：Docker Compose 一键自动化测试（QA 推荐）
+### 方式三：Docker Compose 一键自动化测试
 ```bash
-cd /Users/henry.jack/codestaff/prompt2repo/2172
+cd /path/to/project
 docker compose run --rm qa
 ```
 
@@ -75,19 +100,19 @@ docker compose run --rm qa
 5. 查询成绩并退出系统
 
 ## 常见问题
-### 1. 输入数字时提示“输入无效”
+### 1. 输入数字时提示"输入无效"
 原因：输入了非数字字符（如字母、空输入）。
 处理：按提示重新输入合法整数或小数。
 
-### 2. 选课失败并提示“课程容量已满”
+### 2. 选课失败并提示"课程容量已满"
 原因：课程已达到容量上限。
 处理：退课后释放名额，或修改课程容量（不得小于已选人数）。
 
-### 3. 提示“该学生已选该课程，请勿重复选课”
+### 3. 提示"该学生已选该课程，请勿重复选课"
 原因：重复提交同一学生与课程组合。
 处理：无需重复选课，直接进行成绩录入或查询。
 
-### 4. 录入成绩时提示“未找到对应选课记录”
+### 4. 录入成绩时提示"未找到对应选课记录"
 原因：学生未选该课程，或选课记录已因删除学生/课程而级联移除。
 处理：先确认选课关系存在，再录入成绩。
 
