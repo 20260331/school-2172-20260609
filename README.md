@@ -1,7 +1,7 @@
 # C 语言学生选课系统
 
 ## 项目简介
-本项目是一个基于 C 语言开发的命令行选课系统，所有核心业务逻辑、数据结构与函数实现均集中在单个 `main.c` 文件中。系统覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询，适用于教学演示与基础后端能力验证。
+本项目是一个基于 C 语言开发的命令行选课系统，覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询，适用于教学演示与基础后端能力验证。源代码按职责拆分到 `src/` 目录下的多个模块，便于扩展与排查问题。
 
 ## 功能列表
 - 学生信息管理：添加、查询、修改、删除、查看全部学生
@@ -16,7 +16,16 @@
 ## 技术实现说明
 - 语言标准：C11
 - 数据结构：结构体数组（运行期间内存有效，不做文件持久化）
-- 主体文件：`main.c`
+- 入口文件：`main.c`（仅保留欢迎语与 `main_menu()` 调用）
+- 模块目录：`src/`
+  - `types.h`：通用常量、`Student/Course/Enrollment` 结构体、`InputStatus/MatchMode` 枚举
+  - `storage.[ch]`：内存存储（学生/课程/选课数组）、查找、删除、级联删除
+  - `input.[ch]`：行/整型/浮点输入、`/q` 与 EOF 处理
+  - `validate.[ch]`：编号、性别、纯文本、UTF-8 字段校验
+  - `prompt.[ch]`：通用受验证输入提示与 `confirm_yes_no`
+  - `search.[ch]`：学生/课程多字段检索与序号选择器
+  - `student.[ch]`、`course.[ch]`、`enrollment.[ch]`、`score.[ch]`：四大业务流程
+  - `menu.[ch]`：主菜单与 4 个子菜单
 - 关键结构体：
   - `Student`：学号、姓名、性别、专业
   - `Course`：课程号、课程名、学分、容量、已选人数
@@ -31,7 +40,7 @@
 ### 方式一：本地直接编译运行
 ```bash
 cd /Users/henry.jack/codestaff/prompt2repo/2172
-gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c -o course_system
+gcc -std=c11 -O2 -Wall -Wextra -pedantic -Isrc main.c src/*.c -o course_system
 ./course_system
 ```
 
