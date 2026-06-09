@@ -67,7 +67,7 @@
 ## 4. 执行命令与结果
 ### 本地编译与回归
 ```bash
-gcc -std=c11 -O2 -Wall -Wextra -pedantic -Werror main.c -o course_system
+gcc -std=c11 -O2 -Wall -Wextra -pedantic -Werror input.c student.c course.c enrollment.c score.c menu.c -o course_system
 ./qa/run_all.sh
 ```
 结果：6/6 用例全部通过。
@@ -102,7 +102,7 @@ printf '/q\n' | docker compose run --rm app
 
 自测情况 - 硬性门槛说明：系统已实现功能全覆盖、全中文交互、`/q` 中途取消、多字段检索与 Docker Compose 一键回归，满足硬性门槛。
 自测情况 - 交付完整性说明：代码、容器配置、README、自测文档、实现过程文档和 6 组自动化回归用例均已完整交付。
-自测情况 - 工程与架构质量说明：在单文件架构下完成输入层、校验层、检索层统一重构，行为一致性与数据完整性可验证。
+自测情况 - 工程与架构质量说明：代码按职责拆分为 input/student/course/enrollment/score/menu 六个模块，输入层、校验层、检索层统一实现，行为一致性与数据完整性可验证。
 自测情况 - 工程细节与专业度说明：覆盖非法输入、边界值、多结果选择、取消路径和级联删除的回归测试，细节处理完整。
 自测情况 - Prompt 需求理解与适配度说明：本轮实现针对 QA 反馈进行了全量排查与闭环修复，覆盖已提及与潜在同类问题。
 自测情况 - 美观度说明：作为命令行后端系统，菜单层级清晰、中文提示统一、错误信息可读性良好。
