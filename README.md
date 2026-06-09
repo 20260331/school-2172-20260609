@@ -1,7 +1,7 @@
 # C 语言学生选课系统
 
 ## 项目简介
-本项目是一个基于 C 语言开发的命令行选课系统，所有核心业务逻辑、数据结构与函数实现均集中在单个 `main.c` 文件中。系统覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询，适用于教学演示与基础后端能力验证。
+本项目是一个基于 C 语言开发的命令行选课系统，采用模块化多文件架构，将学生、课程、选课、成绩四大业务模块分离，公共工具函数统一收敛。系统覆盖学生信息管理、课程信息管理、选课/退课、成绩录入与成绩查询，适用于教学演示与基础后端能力验证。
 
 ## 功能列表
 - 学生信息管理：添加、查询、修改、删除、查看全部学生
@@ -16,7 +16,7 @@
 ## 技术实现说明
 - 语言标准：C11
 - 数据结构：结构体数组（运行期间内存有效，不做文件持久化）
-- 主体文件：`main.c`
+- 模块化架构：按业务职责拆分多文件，公共层与业务层解耦
 - 关键结构体：
   - `Student`：学号、姓名、性别、专业
   - `Course`：课程号、课程名、学分、容量、已选人数
@@ -27,23 +27,52 @@
   - 课程满员不可继续选课
   - 仅已选课程可录入成绩（0~100）
 
+## 项目文件结构
+
+```
+.
+├── main.c              # 程序入口与主菜单
+├── common.h / common.c # 公共层：常量、数据结构、全局变量、输入输出、校验、提示工具
+├── student.h / student.c   # 学生模块：学生CRUD、搜索选择、学生菜单
+├── course.h / course.c     # 课程模块：课程CRUD、搜索选择、课程菜单
+├── enrollment.h / enrollment.c # 选课/成绩模块：选课退课、成绩录入查询、对应菜单
+├── Makefile            # 多文件编译配置
+├── Dockerfile          # Docker镜像构建
+├── docker-compose.yml  # Docker Compose编排
+└── qa/                 # 自动化测试用例与脚本
+    ├── run_all.sh
+    ├── cases/
+    └── expected/
+```
+
+### 模块职责说明
+| 模块 | 职责 | 对外接口 |
+|------|------|----------|
+| common | 全局常量定义、数据结构、全局状态、通用输入/校验/提示工具 | `trim_newline`、`read_line_ex`、`read_int_ex`、`read_double_ex`、`is_valid_score`、`is_valid_id`、`is_valid_gender`、`is_valid_plain_text`、`handle_input_eof`、`print_operation_cancelled`、`contains_substr`、`prompt_validated_id`、`prompt_plain_text`、`prompt_gender`、`prompt_positive_int`、`prompt_positive_double`、`prompt_score`、`confirm_yes_no` |
+| student | 学生数据的增删改查、多字段检索选择、学生菜单 | `find_student_index`、`pick_student_by_search`、`print_student_brief`、`add_student`、`query_student`、`modify_student`、`delete_student`、`list_students`、`student_menu` |
+| course | 课程数据的增删改查、多字段检索选择、课程菜单 | `find_course_index`、`pick_course_by_search`、`print_course_brief`、`add_course`、`query_course`、`modify_course`、`delete_course`、`list_courses`、`course_menu` |
+| enrollment | 选课/退课、成绩录入/查询、选课菜单与成绩菜单、级联删除 | `find_enrollment_index`、`delete_enrollments_by_student`、`delete_enrollments_by_course`、`enroll_course`、`drop_course`、`list_student_courses`、`enrollment_menu`、`input_score`、`query_scores`、`score_menu` |
+
 ## 🚀 快速启动
 ### 方式一：本地直接编译运行
 ```bash
-cd /Users/henry.jack/codestaff/prompt2repo/2172
-gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c -o course_system
+# 使用 Makefile 编译
+make
+
+# 或手动编译（多文件链接）
+gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c common.c student.c course.c enrollment.c -o course_system
+
+# 运行
 ./course_system
 ```
 
 ### 方式二：Docker Compose 启动交互服务（推荐）
 ```bash
-cd /Users/henry.jack/codestaff/prompt2repo/2172
 docker compose run --rm --build app
 ```
 
 ### 方式三：Docker Compose 一键自动化测试（QA 推荐）
 ```bash
-cd /Users/henry.jack/codestaff/prompt2repo/2172
 docker compose run --rm qa
 ```
 

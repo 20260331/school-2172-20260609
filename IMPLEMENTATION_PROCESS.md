@@ -82,3 +82,52 @@
 
 ## 8. 最终结论
 本轮已完成对 QA 反馈问题的全量整改：输入可取消、校验统一、检索升级，并通过本地与容器双路径回归验证；当前版本可直接交付 QA 复测。
+
+---
+
+## 9. 代码重构（模块化拆分）
+
+### 9.1 重构背景与目标
+功能整改完成后，所有业务逻辑（学生、课程、选课、成绩）以及输入校验、检索选择、结果输出全部堆在单个 `main.c` 中（约1500行），存在以下问题：
+- 模块边界模糊，学生、课程、选课代码相互交织
+- 全局数据与各业务函数高度耦合，不利于后续扩展（如增加教师模块、持久化等）
+- 单文件过大，排查问题时定位成本高
+- 内部辅助函数（如 `remove_*_at`）与对外接口混杂，可见性不清晰
+
+重构目标：在**不改变任何现有功能**的前提下，按业务职责将代码拆分到独立模块，使结构清晰、依赖明确、便于维护扩展。
+
+### 9.2 模块划分方案
+| 文件 | 职责 | 对外接口 |
+|------|------|----------|
+| `common.h/.c` | 公共层：常量宏、数据结构定义（Student/Course/Enrollment）、枚举类型、全局数组与计数、输入输出基础函数、校验函数、提示交互函数 | `trim_newline`、`read_line_ex`、`read_int_ex`、`read_double_ex`、`is_valid_score`、`is_valid_id`、`is_non_blank_text`、`is_valid_gender`、`is_valid_plain_text`、`handle_input_eof`、`print_operation_cancelled`、`contains_substr`、`prompt_validated_id`、`prompt_plain_text`、`prompt_gender`、`prompt_positive_int`、`prompt_positive_double`、`prompt_score`、`confirm_yes_no` |
+| `student.h/.c` | 学生模块：学生数据查找、多字段检索选择、CRUD、输出、菜单 | `find_student_index`、`pick_student_by_search`、`print_student_brief`、`add_student`、`query_student`、`modify_student`、`delete_student`、`list_students`、`student_menu` |
+| `course.h/.c` | 课程模块：课程数据查找、多字段检索选择、CRUD、输出、菜单 | `find_course_index`、`pick_course_by_search`、`print_course_brief`、`add_course`、`query_course`、`modify_course`、`delete_course`、`list_courses`、`course_menu` |
+| `enrollment.h/.c` | 选课/成绩模块：选课记录查找、级联删除、选课/退课、已选课程查询、成绩录入/查询、对应菜单 | `find_enrollment_index`、`delete_enrollments_by_student`、`delete_enrollments_by_course`、`enroll_course`、`drop_course`、`list_student_courses`、`enrollment_menu`、`input_score`、`query_scores`、`score_menu` |
+| `main.c` | 仅保留 `main_menu` 与 `main` 入口 | - |
+| `Makefile` | 统一多文件编译规则（输出目标 `course_system`，源文件为 main.c/common.c/student.c/course.c/enrollment.c） | - |
+
+### 9.3 关键设计原则
+1. **功能零变更**：所有业务逻辑、输出文本、校验规则、交互流程与重构前完全一致
+2. **可见性控制**：模块内部使用的辅助函数（如 `remove_student_at`、`student_field_match`、`consume_remaining_line`）保持 `static`，不从头文件暴露
+3. **依赖单向**：`common` 不依赖任何业务模块；`student`/`course`/`enrollment` 依赖 `common`；`enrollment` 调用 `student`/`course` 的查找接口；`student`/`course` 调用 `enrollment` 的级联删除接口
+4. **全局状态集中**：三个数据数组与计数变量统一定义在 `common.c` 中，通过 `extern` 在头文件声明供各模块共享
+5. **头文件保护**：所有 `.h` 文件使用 `#ifndef/#define/#endif` 防止重复包含
+
+### 9.4 编译配置更新
+- 新增 `Makefile`：支持 `make` 一键编译、`make clean` 清理
+- 更新 `qa/run_all.sh`：编译命令从单文件改为多文件链接
+- 更新 `Dockerfile`：编译命令同步更新为多文件链接
+
+编译命令：
+```bash
+make
+# 等价于：
+gcc -std=c11 -O2 -Wall -Wextra -pedantic main.c common.c student.c course.c enrollment.c -o course_system
+```
+
+### 9.5 重构收益
+- 学生模块改动只需查看 `student.c`，课程模块改动只需查看 `course.c`，互不干扰
+- 公共工具函数集中管理，避免重复实现
+- 新增模块（如教师、班级）只需新增对应 `.h/.c` 文件，无需改动已有模块
+- 编译时可独立编译各 `.c` 为 `.o`，增量编译加快构建速度
+- 代码可读性提升，新人上手成本降低
