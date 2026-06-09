@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    stdin_open: true
+    tty: true
+    command: ["./course_system"]
+
+  qa:
+    build: .
+    command: ["bash", "qa/run_all.sh"]
